@@ -586,6 +586,29 @@ GRAPH_COMPONENT = component(
                     canvas.width,
                     canvas.height
                 );
+                const crosshairX = (
+                    x * image.naturalWidth / bounds.width - sourceX
+                ) * canvas.width / sourceWidth;
+                const crosshairY = (
+                    y * image.naturalHeight / bounds.height - sourceY
+                ) * canvas.height / sourceHeight;
+                context.lineCap = "round";
+                context.lineWidth = 3;
+                context.strokeStyle = "rgba(0, 0, 0, 0.85)";
+                context.beginPath();
+                context.moveTo(crosshairX - 9, crosshairY);
+                context.lineTo(crosshairX + 9, crosshairY);
+                context.moveTo(crosshairX, crosshairY - 9);
+                context.lineTo(crosshairX, crosshairY + 9);
+                context.stroke();
+                context.lineWidth = 1;
+                context.strokeStyle = "rgba(255, 255, 255, 0.95)";
+                context.beginPath();
+                context.moveTo(crosshairX - 9, crosshairY);
+                context.lineTo(crosshairX + 9, crosshairY);
+                context.moveTo(crosshairX, crosshairY - 9);
+                context.lineTo(crosshairX, crosshairY + 9);
+                context.stroke();
 
                 const wrapperBounds = wrapper.getBoundingClientRect();
                 let lensX = x + 16;
