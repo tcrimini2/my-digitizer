@@ -3,7 +3,7 @@ import io
 
 from PIL import Image
 
-from digitizer import (
+from app import (
     calibration_is_valid,
     csv_bytes,
     data_to_pixel,
@@ -12,6 +12,8 @@ from digitizer import (
     new_calibration,
     new_dataset,
     pixel_to_data,
+    get_theme_colors,
+    THEME_PALETTES,
 )
 
 
@@ -96,9 +98,42 @@ class CalibrationTests(unittest.TestCase):
         self.assertEqual(normal_view.size, zoomed_view.size)
         self.assertNotEqual(normal_crop, zoomed_crop)
 
+    def test_axis_labels_are_rendered_before_calibration(self):
+        image = Image.new("RGB", (200, 100), color="white")
+        calibration = new_calibration()
+        unlabeled_view, _ = draw_view(
+            image, [], calibration, 1, 50, 50, 800, x_label="", y_label=""
+        )
+        x_labeled_view, _ = draw_view(
+            image, [], calibration, 1, 50, 50, 800, "Time", ""
+        )
+        y_labeled_view, _ = draw_view(
+            image, [], calibration, 1, 50, 50, 800, "", "Distance"
+        )
+        self.assertNotEqual(unlabeled_view.tobytes(), x_labeled_view.tobytes())
+        self.assertNotEqual(unlabeled_view.tobytes(), y_labeled_view.tobytes())
+
     def test_dataset_colors_do_not_repeat_after_initial_palette(self):
         colors = {new_dataset(number)["color"] for number in range(1, 12)}
         self.assertEqual(len(colors), 11)
+
+
+class ThemeTests(unittest.TestCase):
+    def test_theme_colors_follow_each_palette_and_mode(self):
+        for palette_name, modes in THEME_PALETTES.items():
+            for mode, expected in modes.items():
+                colors = get_theme_colors(palette_name, mode == "dark")
+                self.assertEqual(colors["page-bg"], expected["page-bg"])
+                self.assertEqual(colors["accent"], expected["accent"])
+                self.assertEqual(colors["accent-hover"], expected["accent-hover"])
+                self.assertEqual(
+                    colors["accent-contrast"], expected["accent-contrast"]
+                )
+                self.assertEqual(
+                    colors["accent-hover-contrast"],
+                    expected["accent-hover-contrast"],
+                )
+                self.assertTrue(colors["accent-shadow"].startswith("rgba("))
 
 
 if __name__ == "__main__":
